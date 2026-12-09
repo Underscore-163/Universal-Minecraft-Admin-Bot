@@ -1,0 +1,8 @@
+minecraft:
+  address: "CRAFTY ADDRESS HERE"
+  api_token: "CRAFTY API TOKEN HERE"
+  server_ids:
+    - "SERVER ID HERE"
+discord:
+  bot_token: "DISCORD BOT TOKEN HERE"
+  channel_id: CHANNEL ID HERE
