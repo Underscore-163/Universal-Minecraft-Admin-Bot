@@ -2,6 +2,7 @@ import json
 import discord
 import yaml
 import asyncio
+import incus_bot
 import minecraft_bot
 
 with open("config.yml", 'r') as ymlfile:
@@ -48,7 +49,7 @@ class Client(discord.Client):
 
     async def process_command(self,author,command,*parameters):
         if command == "help":
-            await self.channel.send("=======Help=======\n`whitelist <username>` add your minecraft username to the whitelist")
+            await self.channel.send("=======Help=======\n`whitelist <username>` add your minecraft username to the whitelist\n`status` see the status of crafty (the server host) and the VM\n`start` Attempt to start the minecraft VM if it has crashed.")
 
 
         elif command == "whitelist":
@@ -57,6 +58,11 @@ class Client(discord.Client):
             else:
                 await self.channel.send("Incorrect number of parameters for `whitelist`")
 
+        elif command=="status":
+            await self.get_status()
+
+        elif command=="start":
+            await self.start_vm()
 
         else:
             await self.channel.send("Unknown or malformed command. Try `help` for a list of available commands")
@@ -75,11 +81,25 @@ class Client(discord.Client):
             json.dump(whitelist, outfile)
         await minecraft_bot.add_to_whitelist(username)
 
+    async def get_status(self,):
 
+        crafty_status= await minecraft_bot.get_crafty_status()
+        vm_status= await incus_bot.get_vm_status()
 
+        await self.channel.send(f"**Status Overview:**\nCrafty Controller Status: {crafty_status}\nVM Status: {vm_status}")
 
-intents = discord.Intents.default()
-intents.message_content = True
+    async def start_vm(self):
+        if await incus_bot.get_vm_status() != "Running":
+            if await incus_bot.start_vm() == 200:
+                await self.channel.send("Successfully started Minecraft VM.\n Please wait a few moments for servers to start.")
+            else:
+                await self.channel.send(f"Failed to start Minecraft VM.\nPinging Admin...\n<@{config["emergency_ping_id"]}>")
+        else:
+            await self.channel.send("VM is already running.")
 
-client = Client(intents=intents)
-client.run(config['bot_token'])
+def start_bot():
+    intents = discord.Intents.default()
+    intents.message_content = True
+
+    client = Client(intents=intents)
+    client.run(config['bot_token'])
