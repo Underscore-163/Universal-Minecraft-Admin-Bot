@@ -17,20 +17,22 @@ async def get_vm_status():
         return "Failed to connect to server"
 
 async def start_vm():
-    params={
-        "project":config["project"],
-        "instance":config["vm_name"],
-        "state":{
+    data={
             "action": "start",
             "force": False,
             "stateful": False,
-            "timeout": 30}
-            }
-    response = requests.get(f"https://{config["address"]}/1.0/instances/{config["vm_name"]}/state",
+            "timeout": 30
+    }
+    params={"project": config["project"]}
+    print(params)
+    print(data)
+    response = requests.put(f"https://{config["address"]}/1.0/instances/{config["vm_name"]}/state",
                             cert=(config["cert"], config["key"]),
                             verify=False,
-                            params=params
+                            params=params,
+                            json=data
                             )
+    print(response.content)
     return response.status_code
 
 print(asyncio.run(start_vm()))

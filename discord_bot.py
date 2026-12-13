@@ -90,7 +90,7 @@ class Client(discord.Client):
 
     async def start_vm(self):
         if await incus_bot.get_vm_status() != "Running":
-            if await incus_bot.start_vm() == 200:
+            if await incus_bot.start_vm() == 202:
                 await self.channel.send("Successfully started Minecraft VM.\n Please wait a few moments for servers to start.")
             else:
                 await self.channel.send(f"Failed to start Minecraft VM.\nPinging Admin...\n<@{config["emergency_ping_id"]}>")
